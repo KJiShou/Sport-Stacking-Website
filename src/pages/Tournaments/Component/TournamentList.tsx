@@ -367,7 +367,9 @@ export default function TournamentList() {
     // Filter tournaments based on search term and date range
     const filterTournaments = (tournaments: Tournament[]) => {
         return tournaments.filter((tournament) => {
-            if (!isAdmin && tournament.isDraft) {
+            const globalId = user?.global_id;
+            const isAssignedStaff = globalId && (globalId === tournament.editor || globalId === tournament.recorder);
+            if (tournament.isDraft && !isAdmin && !isAssignedStaff) {
                 return false;
             }
             // Search filter
@@ -655,7 +657,8 @@ export default function TournamentList() {
                             <Dropdown.Button
                                 type="primary"
                                 trigger={["click"]}
-                                disabled
+                                disabled={!tournament.isDraft}
+                                onClick={() => handleView(tournament)}
                                 droplist={
                                     <div
                                         className={`bg-white flex flex-col py-2 border border-solid border-gray-200 rounded-lg shadow-lg`}
@@ -1355,7 +1358,9 @@ export default function TournamentList() {
                             <span>{country || "Location TBC"}</span>
                         </div>
                     </div>
-                    <Tag color={tournament.status === "End" ? "gray" : "arcoblue"}>{tournament.status || "Draft"}</Tag>
+                    <Tag color={tournament.isDraft || tournament.status === "End" ? "gray" : "arcoblue"}>
+                        {tournament.isDraft ? "Draft" : tournament.status || "Draft"}
+                    </Tag>
                 </div>
                 <div className="mt-3 text-sm text-gray-600">
                     Starts {startDate ? dayjs(startDate).format("DD MMM YYYY") : "TBC"}
